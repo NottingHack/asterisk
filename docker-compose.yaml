@@ -12,6 +12,8 @@ services:
       - ./config:/etc/asterisk
       - ./scripts:/etc/asterisk/scripts
       - ./provision:/provision
+      - ./asterisk-tim/Audio:/usr/share/asterisk/sounds/TIM
+      - ./asterisk-tim/tim.conf:/etc/asterisk/tim.conf
     env_file:
       - hms-env
     healthcheck:
