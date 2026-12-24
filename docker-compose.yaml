@@ -34,6 +34,17 @@ services:
       options:
         loki-url: "http://127.0.0.1:3100/loki/api/v1/push"
 
+#   asterisk-cdr:
+#     build: cdr
+#     container_name: asterisk-cdr
+#     restart: unless-stopped
+#     env_file:
+#       - hms-env
+#     logging:
+#       driver: loki
+#       options:
+#         loki-url: "http://127.0.0.1:3100/loki/api/v1/push"
+        
   sipcord-bridge:
     build: sipcord-bridge
     image: sipcord-bridge:latest
