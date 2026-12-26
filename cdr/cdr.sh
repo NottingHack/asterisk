@@ -67,7 +67,7 @@ done | while read json ; do
     echo "CDR Post" >&2
     status=$(submit_cdr "$json")
     
-    if [ "$status" == "302" ] ; then
+    if [ "$status" == "302" ] || [ "$status" == "401" ]; then
 	renew_hms_token
 	echo "... Retrying CDR POST" >&2
 	status=$(submit_cdr "$json")

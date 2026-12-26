@@ -30,18 +30,18 @@ status=$(curl -s -H 'Content-Type: application/json' \
 
 echo "/phones/extensions/sip returned $status"
 
-
 if [ "$status" == "200" ] ; then
     cat /tmp/hms-sip-extensions | \
-	jq -r '.[] | "\(.extension)\t\(.password)\t(.type)"' | \
+	jq -r '.[] | "\(.extension)\t\(.password)\t\(.type)"' | \
 	while read extension password type ; do
+	    echo "$type" >&2
 	    passwordLine="password=$password"
 
 	    if [[ "$password" == "SHA-"* ]] ; then
-		passwordLine="password digest=$password"
+		passwordLine="password_digest=$password"
 	    fi
 	    
-	    if [ "$type" == "WEBRTC" ] ; then
+	    if [[ "$type" = "WEBRTC" ]] ; then
 		cat <<EOF
 [$extension]
 type=endpoint
@@ -84,7 +84,7 @@ EOF
     fi
 fi
 
-if [ "$status" == "302" ] ; then
+if [ "$status" == "302" ] || [ "$status" == "401" ; then
     renew_hms_token
     # We'll get the new copy next time :)
 fi
