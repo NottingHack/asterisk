@@ -37,7 +37,7 @@ if [ "$status" == "200" ] ; then
 	while read extension password type ; do
 	    passwordLine="password=$password"
 
-	    if [[ "$password" == "SHA-256:"* ]] ; then
+	    if [[ "$password" == "SHA-"* ]] ; then
 		passwordLine="password digest=$password"
 	    fi
 	    
