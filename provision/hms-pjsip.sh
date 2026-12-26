@@ -33,9 +33,30 @@ echo "/phones/extensions/sip returned $status"
 
 if [ "$status" == "200" ] ; then
     cat /tmp/hms-sip-extensions | \
-	jq -r '.[] | "\(.extension)\t\(.password)"' | \
-	while read extension password ; do
-	    cat <<EOF
+	jq -r '.[] | "\(.extension)\t\(.password)\t(.type)"' | \
+	while read extension password type ; do
+	    passwordLine="password=$password"
+
+	    if [[ "$password" == "SHA-256:"* ]] ; then
+		passwordLine="password digest=$password"
+	    fi
+	    
+	    if [ "$type" == "WEBRTC" ] ; then
+		cat <<EOF
+[$extension]
+type=endpoint
+context=hack
+webrtc=yes
+aors=$extension
+[$extension](aor-single)
+[$extension]
+type=auth
+auth_type=userpass
+username=$extension
+$passwordLine
+EOF
+	    else
+		cat <<EOF
 [$extension]
 type=endpoint
 context=hack
@@ -48,9 +69,10 @@ aors=$extension
 type=auth
 auth_type=userpass
 username=$extension
-password=$password
-
+$passwordLine
 EOF
+	    fi
+
 	done > /etc/asterisk/pjsip-hms.conf
 
     checksum=$(md5sum /etc/asterisk/pjsip-hms.conf)
